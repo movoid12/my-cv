@@ -5,16 +5,18 @@ import { z } from 'zod';
  * my-cv-api repository (src/schema.ts).
  */
 
+export const resumeUrlSchema = z.union([z.url(), z.literal('')]);
+
 export const resumeBasicsSchema = z.strictObject({
   name: z.string(),
   label: z.string(),
-  image: z.url(),
+  image: resumeUrlSchema,
   email: z.email(),
   phone: z.string(),
   address: z.string(),
-  locationLink: z.url(),
-  linkedin: z.url(),
-  github: z.url(),
+  locationLink: resumeUrlSchema,
+  linkedin: resumeUrlSchema,
+  github: resumeUrlSchema,
 });
 
 export const resumeEducationSchema = z.strictObject({
@@ -42,8 +44,8 @@ export const resumeProjectSchema = z.strictObject({
   id: z.number().int(),
   name: z.string(),
   description: z.string(),
-  projectUrl: z.url(),
-  imageSrc: z.url(),
+  projectUrl: resumeUrlSchema,
+  imageSrc: resumeUrlSchema,
   online: z.boolean(),
 });
 
