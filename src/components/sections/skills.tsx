@@ -1,6 +1,6 @@
 import { Badge, Card, Group, Space, Title } from '@mantine/core';
 import { FormattedMessage } from 'react-intl';
-import type { ResumeSkill } from '../../providers/data-provider';
+import type { ResumeSkill } from '../../schemas/resume';
 
 export default function Skills({ skills }: { skills?: ResumeSkill[] }) {
   return (

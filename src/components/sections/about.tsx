@@ -11,14 +11,13 @@ import {
 import {
   IconBrandGithubFilled,
   IconBrandLinkedin,
-  IconBrandXing,
   IconMail,
   IconPhoneCall,
   IconWorld,
 } from '@tabler/icons-react';
 
 import usePrintDetector from '../../hooks/use-print-detector';
-import type { ResumeBasics } from '../../providers/data-provider';
+import type { ResumeBasics } from '../../schemas/resume';
 
 export default function About({ basics }: { basics?: ResumeBasics }) {
   const { isPrinting } = usePrintDetector();
@@ -35,10 +34,7 @@ export default function About({ basics }: { basics?: ResumeBasics }) {
           justify="space-between"
         >
           <Text size="sm">{basics?.label}</Text>
-          <Avatar
-            size="xl"
-            src={basics?.image}
-          />
+          <Avatar size="xl" src={basics?.image} />
         </Flex>
       </Stack>
 
@@ -99,18 +95,6 @@ export default function About({ basics }: { basics?: ResumeBasics }) {
           >
             <IconBrandGithubFilled size={18} />
           </ActionIcon>
-          {basics?.xing && (
-            <ActionIcon
-              component="a"
-              href={basics?.xing}
-              target="_blank"
-              variant="subtle"
-              size="sm"
-              c="teal"
-            >
-              <IconBrandXing size={18} />
-            </ActionIcon>
-          )}
         </Group>
       )}
     </Card>
