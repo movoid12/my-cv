@@ -1,6 +1,6 @@
 import { Box, Card, Group, Text, Title } from '@mantine/core';
 import { FormattedMessage } from 'react-intl';
-import type { ResumeExperience } from '../../providers/data-provider';
+import type { ResumeExperience } from '../../schemas/resume';
 
 export default function Experience({
   experiences,

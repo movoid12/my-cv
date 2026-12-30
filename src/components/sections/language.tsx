@@ -1,6 +1,6 @@
 import { Card, SimpleGrid, Space, Text, Title } from '@mantine/core';
 import { FormattedMessage } from 'react-intl';
-import type { ResumeLanguage } from '../../providers/data-provider';
+import type { ResumeLanguage } from '../../schemas/resume';
 
 export default function Language({
   langauges,

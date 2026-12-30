@@ -1,96 +1,115 @@
 # Minimalist CV
 
-This project is a minimalist CV built with a modern TS stack.
+A minimalist CV web app built with React, TypeScript, Vite, Mantine, and Zod.
+
+## Architecture
+
+This repository contains only the frontend. The CV API lives in a separate repository named `my-cv-api`, a small Hono backend that serves:
+
+- `GET /api/en` — English CV data
+- `GET /api/de` — German CV data
+
+The web app reads `VITE_CONFIG_API_URL_PRIMARY_LOCALE` and `VITE_CONFIG_API_URL_SECONDARY_LOCALE`. When those variables are not set, it requests `/api/en` and `/api/de` from its own origin, and the Vite dev server proxies `/api` to the API at `http://localhost:3001`.
+
+The Zod CV schema is intentionally duplicated in both repositories. Keep `src/schemas/resume.ts` in this repository in sync with `src/schema.ts` in `my-cv-api`. The frontend validates API responses with it at runtime and derives its TypeScript types from it.
 
 ## Getting Started
 
-App built with:
+### Prerequisites
 
-- [React](https://react.dev/ "https://react.dev")
-- [TypeScript](https://www.typescriptlang.org/ "https://www.typescriptlang.org/")
-- [Vite](https://vitejs.dev/ "https://vitejs.dev/")
-- [Mantine](https://mantine.dev/ "https://mantine.dev/") from the following template: [https://github.com/mantinedev/vite-min-template](https://github.com/mantinedev/vite-min-template "https://github.com/mantinedev/vite-min-template")
-- [Biome](https://biome.js.org/ "https://biome.js.org/")
-- [Mockfly](https://www.mockfly.dev/)
-- Lokalise
+- Node.js 20 or newer
+- pnpm (`packageManager` is pinned in `package.json`)
+- Biome extension for your IDE (optional, but recommended)
 
-### Prerequisites:
-- Node.js version 20 or higher, which can be verified by running `node --version` in your terminal
-- Biome (Formatter/Linter) Extension installed in your IDE
-- Install the Lokalise CLI tool, if you want to have multiple language support, by following the instructions at: https://github.com/lokalise/lokalise-cli-2-go -- This can be used to create projects, upload, and download translation files.
+### 1. Start the API
 
+Clone the separate `my-cv-api` repository next to this one, then install and run it:
 
-1. Clone the repository:
-
-    `git clone https://github.com/movoid12/my-cv.git`
-
-2. Install dependencies:
-
-    ```ts
-    
-    cd my-cv
-    
-    npm install
-    
-    // install using yarn
-    yarn install
-    
-    // install using pnpm
-    pnpm install
-    
-    ```
-
-3. Start the development server:
-
-    ```bash
-    npm run dev
-    
-    yarn dev
-    
-    pnpm dev
-    ```
-
-### Multiple language support:
-
-#### How to get an account on Lokalise?
-1. Create an account with free plan here: [https://lokalise.com/](https://lokalise.com/)
-2. Navigate to the “API tokens” section on your personal profile page and generate a read/write token
-3. Create a new project and set English as the base language.
-4. Go to Settings by clicking on “More” on the project page.
-5. Copy the project ID and the generated token to the .env file
-
-- Add Variables: In your .env file, add your Lokalise project ID and API token:
-
-```sh
-PROJECT_ID="your_actual_project_id"
-API_TOKEN="your_actual_api_token"
+```bash
+cd my-cv-api
+pnpm install
+pnpm dev
 ```
-- after that you will be able to download and upload translations from your Lokalise Project which are saved in the directory `./src/messages/*.json` using the following scripts:
+
+The API listens on `http://localhost:3001` by default.
+
+### 2. Start the web app
+
+```bash
+cd my-cv
+pnpm install
+pnpm dev
+```
+
+Open `http://localhost:5173`. No `.env` file is needed for local development because the defaults and Vite proxy work out of the box.
+
+### Environment variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VITE_CONFIG_API_URL_PRIMARY_LOCALE` | `/api/en` | URL for the default (English) CV endpoint |
+| `VITE_CONFIG_API_URL_SECONDARY_LOCALE` | `/api/de` | URL for the secondary (German) CV endpoint |
+| `PROJECT_ID` | — | Lokalise project ID (translations only) |
+| `API_TOKEN` | — | Lokalise API token (translations only) |
+
+Copy `.env.example` to `.env` if you need to override the endpoints, for example in production when the API is deployed separately.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the Vite dev server on port 5173 |
+| `pnpm build` | Type-check and build for production |
+| `pnpm check` | Run the TypeScript type checker |
+| `pnpm lint` | Run Biome checks |
+| `pnpm lint:fix` | Apply safe Biome fixes |
+| `pnpm format` | Format with Biome |
+| `pnpm preview` | Preview the production build |
+
+## Customizing your CV
+
+1. Edit `src/data/en.json` and `src/data/de.json` in the `my-cv-api` repository.
+2. Keep both files valid against the schema in `src/schema.ts`; the API validates them at startup and refuses to start if they are invalid.
+3. The web app types and client-side validation live in `src/schemas/resume.ts` here. Update both copies if the schema changes.
+
+The original example payload is kept in [docs/portfolio-example.json](docs/portfolio-example.json).
+
+## Multiple language support (Lokalise)
+
+1. Create a Lokalise account and generate a read/write API token from the "API tokens" section of your profile.
+2. Create a project with English as the base language.
+3. Open the project settings via "More" and copy the project ID.
+4. Add `PROJECT_ID` and `API_TOKEN` to `.env`.
+
+Download and upload translations stored in `src/messages/*.json` with:
 
 ```bash
 pnpm lokalise:upload
-
 pnpm lokalise:download
 ```
 
-## How to enter your own data:
+To extract and compile UI messages locally:
 
-That CV Template allows you to showcase your contact infos, skills, education, work experience, projects, and languages. In order to make this template work correctly, you need to fill out the [Example-Portfolio](docs/portfolio-example.json) and host it on an API endpoint.
+```bash
+pnpm intl
+```
 
+## Deployment
 
-1. Fill out the [Example-Portfolio](docs/portfolio-example.json) with your own information following the provided schema.
-2. Host the data on an API endpoint using [Mockfly](https://www.mockfly.dev/) for example to mock and host your portfolio-example.json file.
+The web app is a static Vite build and can be deployed to Vercel (or any static host).
 
-## Deployment:
-1. Sign up in Vercel and connect it to your Github account and setup the deployment of the Github repo.
-2. After hosting and deploying the App, set the environment variable `VITE_CONFIG_API_URL_PRIMARY_LOCALE` in Vercel to point to the API endpoint what you already created in the step 2.
+1. Deploy the separate `my-cv-api` repository to Vercel. Its default export in `src/index.ts` is detected automatically as a Hono app, with no build settings required.
+2. Deploy this repository to Vercel with root directory at the repo root; the build command is `pnpm build` and the output directory is `dist`.
+3. Set `VITE_CONFIG_API_URL_PRIMARY_LOCALE` and `VITE_CONFIG_API_URL_SECONDARY_LOCALE` on the web deployment to the deployed API URLs, for example `https://<api-project>.vercel.app/api/en` and `https://<api-project>.vercel.app/api/de`.
+
+Alternatively, put both projects behind one domain and rewrite `/api/*` to the API deployment so the default relative URLs can be used.
 
 <hr>
 
-### **Thank you for using my CV template! Feel free to customize it further to suit your needs**
+### Thank you for using my CV template! Feel free to customize it further to suit your needs
 
 ```yml
 If you like my cv template,
 
 please support me with a star ⭐️ on my GitHub repo
- ```
+```
